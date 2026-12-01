@@ -29,14 +29,19 @@ function removeItem(id: number): void {
 
 <template>
   <main class="mx-auto max-w-xl p-6">
-    <h1 class="mb-4 text-2xl font-bold">Wishlist</h1>
-    <form class="mb-4 flex gap-2" @submit.prevent="addItem">
+    <h1 class="mb-4 text-2xl font-bold">
+      Wishlist
+    </h1>
+    <form
+      class="mb-4 flex gap-2"
+      @submit.prevent="addItem"
+    >
       <input
         v-model="newTitle"
         type="text"
         placeholder="Нове бажання..."
         class="flex-1 rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm"
-      />
+      >
       <button
         type="submit"
         class="rounded bg-indigo-600 px-4 py-2 text-sm font-medium hover:bg-indigo-500"
