@@ -24,7 +24,7 @@
 - **Require branches to be up to date before merging:** гілка має бути актуальною відносно `main`, щоб перевірки виконувались на тому коді, який реально потрапить у `main`.
 - **Block force pushes** і **Restrict deletions:** історію `main` не можна переписати, а гілку видалити.
 
-![Налаштування правил гілки](assets/branch-protection.png)
+![Налаштування правил гілки](https://github.com/Rektosik/wishlist-ui/blob/IvanKhatser-patch-1/assets/branch-protection.png)
 
 Перевірки було додано в правило лише після того, як конвеєр відпрацював хоча б раз: GitHub показує в списку лише ті перевірки, що запускалися протягом останніх 7 днів. Назви job'ів після цього не змінювались, бо правило шукає перевірку за назвою.
 
@@ -62,7 +62,7 @@
 | 2 ([посилання](<url>)) | `Lint (ESLint)` | відновлено | `<час>` | `<час>` |
 | 2 | `Typecheck & Build (Vite)` | відновлено | `<час>` | `<час>` |
 
-![Логи холодного прогону](assets/cache-cold.png)
+![Логи холодного прогону]([assets/cache-cold.png](https://github.com/Rektosik/wishlist-ui/blob/IvanKhatser-patch-1/assets/cache-cold.png))
 
-![Логи теплого прогону](assets/cache-warm.png)
+![Логи теплого прогону]([assets/cache-warm.png](https://github.com/Rektosik/wishlist-ui/blob/IvanKhatser-patch-1/assets/cache-warm.png))
 
