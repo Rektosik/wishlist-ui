@@ -1,0 +1,1 @@
+window.__APP_CONFIG__ = { apiBase: "${API_BASE_URL}" };
