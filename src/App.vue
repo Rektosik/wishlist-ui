@@ -1,13 +1,22 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 
+declare global {
+  interface Window {
+    __APP_CONFIG__?: {
+      apiBase?: string;
+    };
+  }
+}
+
 interface WishItem {
   id: number;
   title: string;
   price: number | null;
 }
 
-const apiUrl: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const apiUrl: string =
+  window.__APP_CONFIG__?.apiBase || import.meta.env.VITE_API_URL || "http://localhost:8000";
 const newTitle = ref("");
 const errorMessage = ref("");
 const items = ref<WishItem[]>([]);
@@ -15,36 +24,12 @@ const items = ref<WishItem[]>([]);
 async function loadItems(): Promise<void> {
   try {
     const res = await fetch(`${apiUrl}/items`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    items.value = (await res.json()) as WishItem[];
-    errorMessage.value = "";
-  } catch {
-    errorMessage.value = "Не вдалося завантажити список з API";
-  }
-}
-
-async function addItem(): Promise<void> {
-  const trimmed = newTitle.value.trim();
-  if (!trimmed) return;
-  try {
-    const res = await fetch(`${apiUrl}/items`, {
+    if (!res.ok) throw new Error(`HTTP ${res.status}`); items.value = (await res.json()) as WishItem[]; errorMessage.value = ""; } catch { errorMessage.value = "Не вдалося завантажити список з API"; } }  async function addItem(): Promise<void> { const trimmed = newTitle.value.trim(); if (!trimmed) return; try { const res = await fetch(`${apiUrl}/items`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title: trimmed }),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    items.value.push((await res.json()) as WishItem);
-    newTitle.value = "";
-    errorMessage.value = "";
-  } catch {
-    errorMessage.value = "Не вдалося додати елемент";
-  }
-}
-
-async function removeItem(id: number): Promise<void> {
-  try {
-    const res = await fetch(`${apiUrl}/items/${id}`, { method: "DELETE" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`); items.value.push((await res.json()) as WishItem); newTitle.value = ""; errorMessage.value = ""; } catch { errorMessage.value = "Не вдалося додати елемент"; } }  async function removeItem(id: number): Promise<void> { try { const res = await fetch(`${apiUrl}/items/${id}`, { method: "DELETE" }); if (!res.ok) throw new Error(`HTTP ${res.status}`);
     items.value = items.value.filter((item) => item.id !== id);
     errorMessage.value = "";
   } catch {
