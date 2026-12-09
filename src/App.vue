@@ -1,30 +1,60 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 
 interface WishItem {
   id: number;
   title: string;
+  price: number | null;
 }
 
+const apiUrl: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 const newTitle = ref("");
-const items = ref<WishItem[]>([
-  { id: 1, title: "Ультраширокий монітор" },
-  { id: 2, title: "Книга про розподілені системи" },
-]);
+const errorMessage = ref("");
+const items = ref<WishItem[]>([]);
 
-function addItem(): void {
+async function loadItems(): Promise<void> {
+  try {
+    const res = await fetch(`${apiUrl}/items`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    items.value = (await res.json()) as WishItem[];
+    errorMessage.value = "";
+  } catch {
+    errorMessage.value = "Не вдалося завантажити список з API";
+  }
+}
+
+async function addItem(): Promise<void> {
   const trimmed = newTitle.value.trim();
   if (!trimmed) return;
-  items.value.push({
-    id: Date.now(),
-    title: trimmed,
-  });
-  newTitle.value = "";
+  try {
+    const res = await fetch(`${apiUrl}/items`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: trimmed }),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    items.value.push((await res.json()) as WishItem);
+    newTitle.value = "";
+    errorMessage.value = "";
+  } catch {
+    errorMessage.value = "Не вдалося додати елемент";
+  }
 }
 
-function removeItem(id: number): void {
-  items.value = items.value.filter((item) => item.id !== id);
+async function removeItem(id: number): Promise<void> {
+  try {
+    const res = await fetch(`${apiUrl}/items/${id}`, { method: "DELETE" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    items.value = items.value.filter((item) => item.id !== id);
+    errorMessage.value = "";
+  } catch {
+    errorMessage.value = "Не вдалося видалити елемент";
+  }
 }
+
+onMounted(() => {
+  void loadItems();
+});
 </script>
 
 <template>
@@ -32,10 +62,13 @@ function removeItem(id: number): void {
     <h1 class="mb-4 text-2xl font-bold">
       Wishlist
     </h1>
-    <form
-      class="mb-4 flex gap-2"
-      @submit.prevent="addItem"
+    <p
+      v-if="errorMessage"
+      class="mb-3 rounded bg-rose-950 px-3 py-2 text-sm text-rose-300"
     >
+      {{ errorMessage }}
+    </p>
+    <form class="mb-4 flex gap-2" @submit.prevent="addItem">
       <input
         v-model="newTitle"
         type="text"
